@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Organizada</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+
+    <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        *{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+    </style>
+</head>
+<body>
+    
+   <div class="container">
+        <header>
+            <h1>Mi Biblioteca Organizada</h1>
+            <p>Encuentra tus libros favoritos por titulo, autor o categoria</p>
+        </header>
+        
+        <div class="controls">
+            <div class="filter-group">
+                <label for="sort">Ordenar por:</label>
+                <select id="sort">
+                    <option value="title">Titulo (A-Z)</option>
+                    <option value="author">Autor (A-Z)</option>
+                </select>
+                
+
+<input class="btn btn-primary" type="button" value="AGREGAR">
+<input class="btn btn-primary" type="submit" value="ELIMINAR">
+<input class="btn btn-primary" type="reset" value="SUGERIR">
+
+            </div>
+            
+            <div class="filter-group">
+                <label for="filter">Filtrar por categoria:</label>
+                <select id="filter">
+                    <option value="all">Todas las categorias</option>
+                    <option value="Ficción">Ficcion</option>
+                    <option value="No Ficción">No Ficcion</option>
+                    <option value="Ciencia Ficción">Ciencia Ficion</option>
+                    <option value="Fantasía">Fantasia</option>
+                    <option value="Misterio">Misterio</option>
+                    <option value="Romance">Romance</option>
+                    <option value="Biografía">Biografia</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="search">Buscar:</label>
+                <input type="text" id="search" placeholder="Titulo o autor...">
+            </div>
+        </div>
+        
+        <div class="books-grid" id="books-container"></div>
+    </div>
+
+    <script>
+        //base de datos, para los libros, con titulo , autor, categoria y imagen
+        const books = [
+            {
+                title: "Cien años de soledad",
+                author: "Gabriel García Márquez",
+                category: "Ficcion",
+                image: "img/cienanosdesoledad.jpg"
+            },
+            {
+                title: "1984",
+                author: "George Orwell",
+                category: "Ciencia Ficcion",
+                image: "img/1984.jpg"
+            },
+            {
+                title: "El principito",
+                author: "Antoine de Saint-Exupéry",
+                category: "Ficcion",
+                image: "img/elprincipito.jpg"
+            },
+            {
+                title: "Don Quijote de la Mancha",
+                author: "Miguel de Cervantes",
+                category: "Ficcion",
+                image: "img/donquijotedelamancha.jpg"
+            },
+            {
+                title: "Orgullo y prejuicio",
+                author: "Jane Austen",
+                category: "Romance",
+                image: "img/orgulloyprejuicio.jpg"
+            },
+            {
+                title: "Cronica de una muerte anunciada",
+                author: "Gabriel Garcia Marquez",
+                category: "Ficcion",
+                image: "img/cronicasdeunamuerteanunciada.jpg"
+            },
+            {
+                title: "El nombre del viento",
+                author: "Patrick Rothfuss",
+                category: "Fantasia",
+                image: "img/elnombredelviento.jpg"
+            },
+            {
+                title: "Sapiens: De animales a dioses",
+                author: "Yuval Noah Harari",
+                category: "No ficcion",
+                image: "img/deanimalesadioses.jpg"
+            }
+        ];
+
+        function displayBooks(booksToDisplay) {
+            const booksContainer = document.getElementById('books-container');
+            booksContainer.innerHTML = '';
+            
+            if (booksToDisplay.length === 0) {
+                booksContainer.innerHTML = `
+                <div class="spinner-border" role="status">
+                 <span class="visually-hidden">Loading...</span>
+                </div>    
+                <div class="no-books">
+                        <h2>No se encontraron libros</h2>
+                        <p>Intenta con otra categoria</p>
+                    </div>
+                
+                `;
+                return;
+            }
+            
+            booksToDisplay.forEach(book => {
+                const bookElement = document.createElement('div');
+                bookElement.className = 'book-card';
+                bookElement.innerHTML = `
+                    <img src="${book.image}" alt="${book.title}" class="book-image">
+                    <div class="book-info">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                        <span class="book-category">${book.category}</span>
+                    </div>
+                `;
+                booksContainer.appendChild(bookElement);
+            });
+        }
+        //
+        //funcion para ordenar y filtrar los libros
+        function filterAndSortBooks() {
+            const sortBy = document.getElementById('sort').value;
+            const filterBy = document.getElementById('filter').value;
+            const searchText = document.getElementById('search').value.toLowerCase();
+            
+            let filteredBooks = [...books];
+            
+            //aplicar filtro de categoria
+            if (filterBy !== 'all') {
+                filteredBooks = filteredBooks.filter(book => book.category === filterBy);
+            }
+            
+            //aplicar busqueda
+            if (searchText) {
+                filteredBooks = filteredBooks.filter(book => 
+                    book.title.toLowerCase().includes(searchText) || 
+                    book.author.toLowerCase().includes(searchText)
+                );
+            }
+            
+            //aplicar ordenacion
+            if (sortBy === 'title') {
+                filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
+            } else if (sortBy === 'author') {
+                filteredBooks.sort((a, b) => a.author.localeCompare(b.author));
+            }
+            
+            displayBooks(filteredBooks);
+        }
+        
+        //iniciar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            //mostrar todos los libros inicialmente
+            displayBooks(books);
+            
+            //añadir event listeners para los controles
+            document.getElementById('sort').addEventListener('change', filterAndSortBooks);
+            document.getElementById('filter').addEventListener('change', filterAndSortBooks);
+            document.getElementById('search').addEventListener('input', filterAndSortBooks);
+
+            
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+    const cards = document.querySelectorAll(".book-card");
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 1}s`;
+    });
+});
+</script>
+</body>
+</html>
